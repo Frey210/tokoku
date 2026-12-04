@@ -16,7 +16,7 @@ export async function getActiveCategories(): Promise<Category[]> {
 
 export async function getFeaturedProducts(limit = 8): Promise<ProductWithVariants[]> {
   'use cache'; cacheLife('minutes'); cacheTag('products');
-  return query(() => createPublicClient().from('products').select('*, product_variants(*), categories(*)').eq('is_active', true).eq('is_featured', true).limit(limit), []) as Promise<ProductWithVariants[]>;
+  return query(() => createPublicClient().from('products').select('*, variants:product_variants(*), categories(*)').eq('is_active', true).eq('is_featured', true).limit(limit), []) as Promise<ProductWithVariants[]>;
 }
 
 export async function getCatalogProducts(params: CatalogParams = {}): Promise<ProductWithVariants[]> {
