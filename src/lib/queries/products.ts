@@ -22,9 +22,11 @@ export async function getFeaturedProducts(limit = 8): Promise<ProductWithVariant
 export async function getCatalogProducts(params: CatalogParams = {}): Promise<ProductWithVariants[]> {
   'use cache'; cacheLife('minutes'); cacheTag('products');
   const client = createPublicClient();
-  let request = client.from('products').select('*, product_variants(*), categories(*)').eq('is_active', true);
+  let request = client.from('products').select(params.category
+    ? '*, variants:product_variants(*), category:categories!inner(*)'
+    : '*, variants:product_variants(*), category:categories(*)').eq('is_active', true);
   if (params.q) request = request.or(`name.ilike.%${params.q}%,short_description.ilike.%${params.q}%`);
-  if (params.category) request = request.eq('categories.slug', params.category);
+  if (params.category) request = request.eq('category.slug', params.category);
   if (params.sort === 'newest') request = request.order('created_at', { ascending: false });
   else request = request.order('is_featured', { ascending: false }).order('created_at', { ascending: false });
   const rows = await query(() => request, []) as unknown as ProductWithVariants[];
@@ -33,5 +35,5 @@ export async function getCatalogProducts(params: CatalogParams = {}): Promise<Pr
 
 export async function getProductBySlug(slug: string): Promise<ProductWithVariants | null> {
   'use cache'; cacheLife('minutes'); cacheTag('products');
-  return query(() => createPublicClient().from('products').select('*, product_variants(*), categories(*)').eq('slug', slug).eq('is_active', true).maybeSingle(), null) as Promise<ProductWithVariants | null>;
+  return query(() => createPublicClient().from('products').select('*, variants:product_variants(*), category:categories(*)').eq('slug', slug).eq('is_active', true).maybeSingle(), null) as Promise<ProductWithVariants | null>;
 }
