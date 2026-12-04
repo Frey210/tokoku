@@ -1,0 +1,12 @@
+import { cacheLife, cacheTag } from 'next/cache';
+import { AnnouncementBar } from '@/components/storefront/AnnouncementBar';
+import { Navbar } from '@/components/storefront/Navbar';
+import { Footer } from '@/components/storefront/Footer';
+import { CartDrawer } from '@/components/storefront/CartDrawer';
+import { CartProvider } from '@/context/CartContext';
+import type { StoreSettings } from '@/types/database';
+import { createPublicClient } from '@/lib/supabase/server';
+
+const fallback: StoreSettings = { id: 1, store_name: 'Madu Hutan Nusantara', tagline: 'Murni langsung dari panen', logo_url: '', favicon_url: '', whatsapp_number: '', address: '', business_hours: '', announcement_text: 'Madu murni, dikemas aman sampai rumah.', announcement_active: true, theme_config: { preset: 'honey', primary_color: '#B45309', accent_color: '#D97706', radius_style: 'soft' }, hero_config: { show_hero: true, badge: '100% Madu Murni Nusantara', title: 'Kebaikan alam dalam setiap tetes.', subtitle: 'Madu pilihan dari panen terbaik, tanpa campuran.', image_url: '', cta_primary_text: 'Belanja Sekarang', cta_secondary_text: 'Konsultasi via WA' }, highlights_config: { show_highlights: true, items: [{ icon: 'shield', title: 'Murni Terjaga', description: 'Dipanen dan dikemas dengan penuh perhatian.' }, { icon: 'package', title: 'Kemasan Aman', description: 'Siap dikirim ke seluruh Indonesia.' }] }, checkout_config: { delivery_options: [], wa_greeting: '', wa_footer: '', payment_accounts: [] }, social_links: { instagram: '', tiktok: '', maps_url: '' }, updated_at: '' };
+async function settings() { 'use cache'; cacheLife('minutes'); cacheTag('store-settings'); try { const db = createPublicClient(); const { data } = await db.from('store_settings').select('*').eq('id', 1).maybeSingle(); return (data as StoreSettings | null) ?? fallback; } catch { return fallback; } }
+export default async function StorefrontLayout({ children }: LayoutProps<'/'>) { const store = await settings(); const theme = store.theme_config; return <div style={{ '--brand-primary': theme.primary_color || '#B45309', '--brand-accent': theme.accent_color || '#D97706', '--radius-card': theme.radius_style === 'sharp' ? '4px' : '14px', '--radius-btn': theme.radius_style === 'sharp' ? '4px' : '10px' } as React.CSSProperties}><CartProvider><AnnouncementBar settings={store} /><Navbar settings={store} /><main>{children}</main><Footer settings={store} /><CartDrawer /></CartProvider></div>; }

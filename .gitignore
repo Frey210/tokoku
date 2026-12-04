@@ -30,8 +30,13 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files and local secrets
 .env*
+secret.txt
+
+# local logs and generated graph artifacts
+build.log
+graphify-out/
 
 # vercel
 .vercel

@@ -1,0 +1,4 @@
+import { connection } from 'next/server';
+import { login } from './actions';
+
+export default async function LoginForm() { await connection(); return <form action={async (formData) => { 'use server'; await login(formData); }} className="w-full max-w-sm space-y-5 rounded-2xl bg-white p-8 shadow"><div><p className="text-sm text-amber-700">Tokoku</p><h1 className="text-2xl font-bold">Masuk ke Admin</h1><p className="mt-2 text-sm text-gray-600">Kelola pesanan dan toko Anda di sini.</p></div><label className="block text-sm">Email<input name="email" type="email" required className="mt-1 w-full rounded-lg border p-3" /></label><label className="block text-sm">Kata sandi<input name="password" type="password" required className="mt-1 w-full rounded-lg border p-3" /></label><button className="w-full rounded-lg bg-amber-600 p-3 font-semibold text-white">Masuk</button></form>; }

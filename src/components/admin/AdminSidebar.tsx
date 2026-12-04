@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function AdminSidebar() { return <aside className="border-r bg-white p-5 md:min-h-screen"><h2 className="mb-6 text-xl font-bold">Tokoku Admin</h2><nav className="grid gap-3 text-sm"><Link href="/admin">Ringkasan</Link><Link href="/admin/pesanan">Pesanan</Link><Link href="/admin/produk">Produk & Stok</Link><Link href="/admin/pengaturan">Pengaturan Toko</Link><a href="/" target="_blank">Lihat Toko</a></nav><p className="mt-8 text-xs text-gray-500">Untuk keluar, tutup sesi dari browser.</p></aside> }

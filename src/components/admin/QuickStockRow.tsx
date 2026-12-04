@@ -1,0 +1,5 @@
+'use client';
+import { useState } from 'react';
+import type { ProductVariant } from '@/types/database';
+import { updateStock } from '@/app/admin/(dashboard)/produk/actions';
+export function QuickStockRow({ variant }: { variant: ProductVariant }) { const [stock, setStock] = useState(variant.stock); const [saving, setSaving] = useState(false); async function save() { setSaving(true); await updateStock(variant.id, stock); setSaving(false); } return <div className="flex items-center gap-2"><span className="min-w-24 text-sm">{variant.name}</span><button type="button" onClick={() => setStock(Math.max(0, stock - 1))}>−</button><input aria-label="Stok" className="w-16 rounded border p-2 text-center" type="number" min="0" value={stock} onChange={e => setStock(Number(e.target.value))} /><button type="button" onClick={() => setStock(stock + 1)}>+</button><button type="button" onClick={save} disabled={saving} className="rounded bg-amber-700 px-3 py-2 text-white">{saving ? '...' : 'Simpan'}</button></div>; }
